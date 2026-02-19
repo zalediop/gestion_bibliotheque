@@ -10,25 +10,17 @@ use Illuminate\Support\Facades\Storage;
 
 class BookController extends Controller
 {
-    /**
-     * Afficher la liste des livres
-     * GET /books
-     */
+    // ══ Liste des livres (tout le monde) ══
     public function index(Request $request)
     {
         $query = Book::with('category');
 
-        // Recherche
         if ($request->filled('search')) {
             $query->search($request->search);
         }
-
-        // Filtre par catégorie
         if ($request->filled('category_id')) {
             $query->where('category_id', $request->category_id);
         }
-
-        // Filtre disponibilité
         if ($request->filled('available')) {
             $query->available();
         }
@@ -39,23 +31,25 @@ class BookController extends Controller
         return view('books.index', compact('books', 'categories'));
     }
 
-    /**
-     * Afficher le formulaire de création
-     * GET /books/create
-     */
+    // ══ Formulaire de création (admin seulement) ══
     public function create()
     {
+        // Vérifier si admin
+        if (auth()->user()->role !== 'admin') {
+            abort(403, 'Accès réservé aux administrateurs.');
+        }
+
         $categories = Category::all();
         return view('books.create', compact('categories'));
     }
 
-    /**
-     * Enregistrer un nouveau livre
-     * POST /books
-     */
+    // ══ Enregistrer (admin seulement) ══
     public function store(Request $request)
     {
-        // Validation des données
+        if (auth()->user()->role !== 'admin') {
+            abort(403, 'Accès réservé aux administrateurs.');
+        }
+
         $validated = $request->validate([
             'title'            => 'required|string|max:255',
             'author'           => 'required|string|max:255',
@@ -68,16 +62,13 @@ class BookController extends Controller
             'publisher'        => 'nullable|string|max:255',
         ]);
 
-        // Quantité disponible = quantité totale au début
         $validated['available_quantity'] = $validated['quantity'];
 
-        // Upload image de couverture
         if ($request->hasFile('cover_image')) {
             $validated['cover_image'] = $request->file('cover_image')
                 ->store('covers', 'public');
         }
 
-        // Créer le livre en BDD
         Book::create($validated);
 
         return redirect()
@@ -85,32 +76,31 @@ class BookController extends Controller
             ->with('success', 'Livre ajouté avec succès !');
     }
 
-    /**
-     * Afficher un livre
-     * GET /books/{book}
-     */
+    // ══ Détail d'un livre (tout le monde) ══
     public function show(Book $book)
     {
         $book->load(['category', 'loans.member']);
         return view('books.show', compact('book'));
     }
 
-    /**
-     * Afficher le formulaire de modification
-     * GET /books/{book}/edit
-     */
+    // ══ Formulaire de modification (admin seulement) ══
     public function edit(Book $book)
     {
+        if (auth()->user()->role !== 'admin') {
+            abort(403, 'Accès réservé aux administrateurs.');
+        }
+
         $categories = Category::all();
         return view('books.edit', compact('book', 'categories'));
     }
 
-    /**
-     * Mettre à jour un livre
-     * PUT /books/{book}
-     */
+    // ══ Mettre à jour (admin seulement) ══
     public function update(Request $request, Book $book)
     {
+        if (auth()->user()->role !== 'admin') {
+            abort(403, 'Accès réservé aux administrateurs.');
+        }
+
         $validated = $request->validate([
             'title'            => 'required|string|max:255',
             'author'           => 'required|string|max:255',
@@ -123,11 +113,9 @@ class BookController extends Controller
             'publisher'        => 'nullable|string|max:255',
         ]);
 
-        // Ajuster la quantité disponible
         $diff = $validated['quantity'] - $book->quantity;
         $validated['available_quantity'] = max(0, $book->available_quantity + $diff);
 
-        // Nouvelle image ?
         if ($request->hasFile('cover_image')) {
             if ($book->cover_image) {
                 Storage::disk('public')->delete($book->cover_image);
@@ -143,12 +131,13 @@ class BookController extends Controller
             ->with('success', 'Livre mis à jour avec succès !');
     }
 
-    /**
-     * Supprimer un livre
-     * DELETE /books/{book}
-     */
+    // ══ Supprimer (admin seulement) ══
     public function destroy(Book $book)
     {
+        if (auth()->user()->role !== 'admin') {
+            abort(403, 'Accès réservé aux administrateurs.');
+        }
+
         if ($book->activeLoans()->count() > 0) {
             return back()->with('error', 'Impossible : des emprunts sont en cours.');
         }

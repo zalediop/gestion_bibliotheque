@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 
 class MemberController extends Controller
 {
+    // ══ Liste (tout le monde) ══
     public function index(Request $request)
     {
         $query = Member::withCount('activeLoans');
@@ -31,13 +32,23 @@ class MemberController extends Controller
         return view('members.index', compact('members'));
     }
 
+    // ══ Formulaire création (admin) ══
     public function create()
     {
+        if (auth()->user()->role !== 'admin') {
+            abort(403, 'Accès réservé aux administrateurs.');
+        }
+
         return view('members.create');
     }
 
+    // ══ Enregistrer (admin) ══
     public function store(Request $request)
     {
+        if (auth()->user()->role !== 'admin') {
+            abort(403, 'Accès réservé aux administrateurs.');
+        }
+
         $validated = $request->validate([
             'first_name' => 'required|string|max:255',
             'last_name'  => 'required|string|max:255',
@@ -57,19 +68,30 @@ class MemberController extends Controller
             ->with('success', 'Membre ajouté avec succès !');
     }
 
+    // ══ Détail (tout le monde) ══
     public function show(Member $member)
     {
         $member->load(['loans.book', 'activeLoans']);
         return view('members.show', compact('member'));
     }
 
+    // ══ Formulaire modification (admin) ══
     public function edit(Member $member)
     {
+        if (auth()->user()->role !== 'admin') {
+            abort(403, 'Accès réservé aux administrateurs.');
+        }
+
         return view('members.edit', compact('member'));
     }
 
+    // ══ Mettre à jour (admin) ══
     public function update(Request $request, Member $member)
     {
+        if (auth()->user()->role !== 'admin') {
+            abort(403, 'Accès réservé aux administrateurs.');
+        }
+
         $validated = $request->validate([
             'first_name' => 'required|string|max:255',
             'last_name'  => 'required|string|max:255',
@@ -83,11 +105,16 @@ class MemberController extends Controller
 
         return redirect()
             ->route('members.show', $member)
-            ->with('success', 'Membre mis à jour !');
+            ->with('success', 'Membre mis à jour avec succès !');
     }
 
+    // ══ Supprimer (admin) ══
     public function destroy(Member $member)
     {
+        if (auth()->user()->role !== 'admin') {
+            abort(403, 'Accès réservé aux administrateurs.');
+        }
+
         if ($member->activeLoans()->count() > 0) {
             return back()->with('error', 'Impossible : ce membre a des emprunts en cours.');
         }
@@ -96,6 +123,6 @@ class MemberController extends Controller
 
         return redirect()
             ->route('members.index')
-            ->with('success', 'Membre supprimé !');
+            ->with('success', 'Membre supprimé avec succès !');
     }
 }

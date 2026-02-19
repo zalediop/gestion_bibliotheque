@@ -21,46 +21,13 @@ class DemoSeeder extends Seeder
         ]);
 
         // ETUDIANTS
-        $etudiant1 = User::create([
-            'name' => 'Etudiant 1',
+        $etudiant = User::create([
+            'name' => 'Etudiant',
             'email' => 'etudiant1@gmail.com',
             'password' => Hash::make('password'),
             'role' => 'etudiant'
         ]);
 
-        $etudiant2 = User::create([
-            'name' => 'Etudiant 2',
-            'email' => 'etudiant2@gmail.com',
-            'password' => Hash::make('password'),
-            'role' => 'etudiant'
-        ]);
-
-        // LIVRES
-        $livre1 = Livre::create([
-            'titre' => 'Laravel pour débutant',
-            'auteur' => 'Jean Dupont',
-            'categorie' => 'Informatique',
-            'isbn' => 'ISBN001',
-            'quantite' => 10,
-            'disponible' => 10
-        ]);
-
-        $livre2 = Livre::create([
-            'titre' => 'Base de données MySQL',
-            'auteur' => 'Paul Martin',
-            'categorie' => 'Informatique',
-            'isbn' => 'ISBN002',
-            'quantite' => 5,
-            'disponible' => 5
-        ]);
-
-        // EMPRUNT
-        Emprunt::create([
-            'user_id' => $etudiant1->id,
-            'livre_id' => $livre1->id,
-            'date_emprunt' => now(),
-            'date_retour_prevue' => now()->addDays(7),
-            'statut' => 'emprunte'
-        ]);
+      
     }
 }
