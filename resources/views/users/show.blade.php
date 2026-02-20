@@ -18,9 +18,7 @@
                 </div>
                 <div class="card-body text-center">
 
-                    <!-- Avatar -->
-                    <div class="rounded-circle bg-primary text-white d-flex
-                                align-items-center justify-content-center mx-auto mb-3"
+                    <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center mx-auto mb-3"
                          style="width:80px; height:80px; font-size:2rem;">
                         {{ strtoupper(substr($user->name, 0, 2)) }}
                     </div>
@@ -28,40 +26,28 @@
                     <h4>{{ $user->name }}</h4>
 
                     @if($user->role === 'admin')
-                        <span class="badge bg-danger fs-6">
-                            <i class="bi bi-shield-lock"></i> Administrateur
-                        </span>
+                        <span class="badge bg-danger fs-6"><i class="bi bi-shield-lock"></i> Administrateur</span>
                     @else
-                        <span class="badge bg-info fs-6">
-                            <i class="bi bi-person"></i> Bibliothécaire
-                        </span>
+                        <span class="badge bg-info fs-6"><i class="bi bi-person"></i> Bibliothécaire</span>
                     @endif
 
                     <hr>
 
                     <table class="table table-borderless text-start">
                         <tr>
-                            <th class="text-muted" style="width:40%;">
-                                <i class="bi bi-envelope"></i> Email
-                            </th>
+                            <th class="text-muted"><i class="bi bi-envelope"></i> Email</th>
                             <td>{{ $user->email }}</td>
                         </tr>
                         <tr>
-                            <th class="text-muted">
-                                <i class="bi bi-shield"></i> Rôle
-                            </th>
+                            <th class="text-muted"><i class="bi bi-shield"></i> Rôle</th>
                             <td>{{ ucfirst($user->role) }}</td>
                         </tr>
                         <tr>
-                            <th class="text-muted">
-                                <i class="bi bi-calendar"></i> Créé le
-                            </th>
+                            <th class="text-muted"><i class="bi bi-calendar"></i> Créé le</th>
                             <td>{{ $user->created_at->format('d/m/Y à H:i') }}</td>
                         </tr>
                         <tr>
-                            <th class="text-muted">
-                                <i class="bi bi-clock"></i> Modifié le
-                            </th>
+                            <th class="text-muted"><i class="bi bi-clock"></i> Modifié le</th>
                             <td>{{ $user->updated_at->format('d/m/Y à H:i') }}</td>
                         </tr>
                     </table>
@@ -69,7 +55,7 @@
                     @if($user->id !== auth()->id())
                         <hr>
                         <form action="{{ route('users.destroy', $user) }}" method="POST"
-                              onsubmit="return confirm('Supprimer {{ $user->name }} ?')">
+                              onsubmit="return confirm('Supprimer cet utilisateur ?')">
                             @csrf
                             @method('DELETE')
                             <button class="btn btn-outline-danger">
@@ -77,6 +63,7 @@
                             </button>
                         </form>
                     @endif
+
                 </div>
             </div>
         </div>

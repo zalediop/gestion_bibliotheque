@@ -11,9 +11,7 @@ use App\Http\Controllers\UserController;
 
 require __DIR__.'/auth.php';
 
-// ══════════════════════════════════════════════════
-// TOUTES LES ROUTES PROTÉGÉES
-// ══════════════════════════════════════════════════
+
 Route::middleware('auth')->group(function () {
 
     // Dashboard

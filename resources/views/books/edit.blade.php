@@ -1,143 +1,139 @@
 @extends('layouts.app')
-@section('title', 'Modifier le membre')
+@section('title', 'Modifier le livre')
 
 @section('content')
     <div class="row justify-content-center">
-        <div class="col-lg-6">
+        <div class="col-lg-8">
             <div class="card border-0 shadow-sm">
                 <div class="card-header bg-white d-flex justify-content-between align-items-center">
                     <h5 class="mb-0">
-                        <i class="bi bi-pencil-square"></i> Modifier : {{ $member->full_name }}
+                        <i class="bi bi-pencil-square"></i> Modifier : {{ $book->title }}
                     </h5>
-                    <code>{{ $member->membership_number }}</code>
+                    <code>ISBN : {{ $book->isbn }}</code>
                 </div>
                 <div class="card-body">
-                    <form action="{{ route('members.update', $member) }}" method="POST">
+                    <form action="{{ route('books.update', $book) }}" method="POST"
+                          enctype="multipart/form-data">
                         @csrf
                         @method('PUT')
 
                         <div class="row g-3">
+                            <!-- Titre -->
+                            <div class="col-md-8">
+                                <label class="form-label">Titre *</label>
+                                <input type="text" name="title"
+                                       class="form-control @error('title') is-invalid @enderror"
+                                       value="{{ old('title', $book->title) }}" required>
+                                @error('title')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
 
-                            <!-- Prénom -->
+                            <!-- ISBN -->
+                            <div class="col-md-4">
+                                <label class="form-label">ISBN (13 chiffres) *</label>
+                                <input type="text" name="isbn"
+                                       class="form-control @error('isbn') is-invalid @enderror"
+                                       value="{{ old('isbn', $book->isbn) }}" maxlength="13" required>
+                                @error('isbn')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <!-- Auteur -->
                             <div class="col-md-6">
-                                <label for="first_name" class="form-label">
-                                    Prénom <span class="text-danger">*</span>
-                                </label>
-                                <input type="text" name="first_name" id="first_name"
-                                       class="form-control @error('first_name') is-invalid @enderror"
-                                       value="{{ old('first_name', $member->first_name) }}"
-                                       required>
-                                @error('first_name')
+                                <label class="form-label">Auteur *</label>
+                                <input type="text" name="author"
+                                       class="form-control @error('author') is-invalid @enderror"
+                                       value="{{ old('author', $book->author) }}" required>
+                                @error('author')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
 
-                            <!-- Nom -->
+                            <!-- Catégorie -->
                             <div class="col-md-6">
-                                <label for="last_name" class="form-label">
-                                    Nom <span class="text-danger">*</span>
-                                </label>
-                                <input type="text" name="last_name" id="last_name"
-                                       class="form-control @error('last_name') is-invalid @enderror"
-                                       value="{{ old('last_name', $member->last_name) }}"
-                                       required>
-                                @error('last_name')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-
-                            <!-- Email -->
-                            <div class="col-md-6">
-                                <label for="email" class="form-label">
-                                    Email <span class="text-danger">*</span>
-                                </label>
-                                <input type="email" name="email" id="email"
-                                       class="form-control @error('email') is-invalid @enderror"
-                                       value="{{ old('email', $member->email) }}"
-                                       required>
-                                @error('email')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-
-                            <!-- Téléphone -->
-                            <div class="col-md-6">
-                                <label for="phone" class="form-label">Téléphone</label>
-                                <input type="text" name="phone" id="phone"
-                                       class="form-control @error('phone') is-invalid @enderror"
-                                       value="{{ old('phone', $member->phone) }}"
-                                       placeholder="Ex: 06 12 34 56 78">
-                                @error('phone')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-
-                            <!-- Adresse -->
-                            <div class="col-12">
-                                <label for="address" class="form-label">Adresse</label>
-                                <textarea name="address" id="address"
-                                          class="form-control @error('address') is-invalid @enderror"
-                                          rows="2"
-                                          placeholder="Adresse complète...">{{ old('address', $member->address) }}</textarea>
-                                @error('address')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-
-                            <!-- Statut -->
-                            <div class="col-12">
-                                <label for="status" class="form-label">
-                                    Statut <span class="text-danger">*</span>
-                                </label>
-                                <select name="status" id="status"
-                                        class="form-select @error('status') is-invalid @enderror"
+                                <label class="form-label">Catégorie *</label>
+                                <select name="category_id"
+                                        class="form-select @error('category_id') is-invalid @enderror"
                                         required>
-                                    <option value="actif"
-                                        {{ old('status', $member->status) === 'actif' ? 'selected' : '' }}>
-                                        ✅ Actif
-                                    </option>
-                                    <option value="inactif"
-                                        {{ old('status', $member->status) === 'inactif' ? 'selected' : '' }}>
-                                        ⏸️ Inactif
-                                    </option>
-                                    <option value="suspendu"
-                                        {{ old('status', $member->status) === 'suspendu' ? 'selected' : '' }}>
-                                        🚫 Suspendu
-                                    </option>
+                                    <option value="">-- Sélectionner --</option>
+                                    @foreach($categories as $cat)
+                                        <option value="{{ $cat->id }}"
+                                            {{ old('category_id', $book->category_id) == $cat->id ? 'selected' : '' }}>
+                                            {{ $cat->name }}
+                                        </option>
+                                    @endforeach
                                 </select>
-                                @error('status')
+                                @error('category_id')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
+                            </div>
 
-                                <!-- Alerte si le membre a des emprunts actifs et qu'on veut le suspendre -->
-                                @if($member->activeLoans->count() > 0)
-                                    <div class="alert alert-warning mt-2 mb-0 py-2">
-                                        <small>
-                                            <i class="bi bi-exclamation-triangle"></i>
-                                            Ce membre a <strong>{{ $member->activeLoans->count() }}</strong>
-                                            emprunt(s) en cours.
-                                        </small>
+                            <!-- Éditeur -->
+                            <div class="col-md-4">
+                                <label class="form-label">Éditeur</label>
+                                <input type="text" name="publisher" class="form-control"
+                                       value="{{ old('publisher', $book->publisher) }}">
+                            </div>
+
+                            <!-- Année -->
+                            <div class="col-md-4">
+                                <label class="form-label">Année de publication</label>
+                                <input type="number" name="publication_year" class="form-control"
+                                       value="{{ old('publication_year', $book->publication_year) }}"
+                                       min="1000" max="{{ date('Y') }}">
+                            </div>
+
+                            <!-- Quantité -->
+                            <div class="col-md-4">
+                                <label class="form-label">Quantité *</label>
+                                <input type="number" name="quantity"
+                                       class="form-control @error('quantity') is-invalid @enderror"
+                                       value="{{ old('quantity', $book->quantity) }}" min="1" required>
+                                @error('quantity')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                                <small class="text-muted">
+                                    Actuellement : {{ $book->available_quantity }} disponible(s)
+                                </small>
+                            </div>
+
+                            <!-- Description -->
+                            <div class="col-12">
+                                <label class="form-label">Description</label>
+                                <textarea name="description" class="form-control"
+                                          rows="3">{{ old('description', $book->description) }}</textarea>
+                            </div>
+
+                            <!-- Image -->
+                            <div class="col-12">
+                                <label class="form-label">Image de couverture</label>
+
+                                @if($book->cover_image)
+                                    <div class="mb-2">
+                                        <img src="{{ Storage::url($book->cover_image) }}"
+                                             class="rounded" style="height:80px;">
+                                        <small class="text-muted d-block">Image actuelle</small>
                                     </div>
                                 @endif
+
+                                <input type="file" name="cover_image"
+                                       class="form-control @error('cover_image') is-invalid @enderror"
+                                       accept="image/*">
+                                <small class="text-muted">
+                                    Laisser vide pour garder l'image actuelle
+                                </small>
+                                @error('cover_image')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
                             </div>
-
-                        </div>
-
-                        <!-- Infos supplémentaires -->
-                        <div class="alert alert-light mt-3 mb-0">
-                            <small>
-                                <i class="bi bi-info-circle"></i>
-                                N° Adhérent : <strong>{{ $member->membership_number }}</strong><br>
-                                Inscrit le : <strong>{{ $member->membership_date->format('d/m/Y') }}</strong><br>
-                                Dernière modification : <strong>{{ $member->updated_at->format('d/m/Y à H:i') }}</strong>
-                            </small>
                         </div>
 
                         <hr>
 
-                        <!-- Boutons -->
                         <div class="d-flex justify-content-between">
-                            <a href="{{ route('members.show', $member) }}" class="btn btn-secondary">
+                            <a href="{{ route('books.show', $book) }}" class="btn btn-secondary">
                                 <i class="bi bi-arrow-left"></i> Annuler
                             </a>
                             <button type="submit" class="btn btn-warning">
