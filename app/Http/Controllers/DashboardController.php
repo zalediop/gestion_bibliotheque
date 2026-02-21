@@ -1,5 +1,4 @@
 <?php
-// app/Http/Controllers/DashboardController.php
 
 namespace App\Http\Controllers;
 
@@ -13,7 +12,6 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        // Statistiques générales
         $stats = [
             'total_books'      => Book::count(),
             'total_members'    => Member::where('status', 'actif')->count(),
@@ -25,13 +23,11 @@ class DashboardController extends Controller
             'available_books'  => Book::where('available_quantity', '>', 0)->count(),
         ];
 
-        // 5 derniers emprunts
         $recent_loans = Loan::with(['book', 'member'])
             ->latest()
             ->take(5)
             ->get();
 
-        // Emprunts en retard
         $overdue_loans = Loan::with(['book', 'member'])
             ->where('status', 'en_cours')
             ->where('due_date', '<', Carbon::now())
